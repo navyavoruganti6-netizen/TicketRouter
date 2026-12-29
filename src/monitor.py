@@ -82,6 +82,27 @@ def run_monitoring():
 
     current = build_monitoring_features(production_raw)
 
+    # Avoid unreliable drift detection with too few production records.
+    if len(current) < 10:
+        output = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "status": "INSUFFICIENT DATA",
+            "reference_records": len(reference),
+            "current_records": len(current),
+            "minimum_required_records": 10,
+            "message": "Collect more production tickets before running drift detection."
+        }
+
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        json_path = f"{REPORT_DIR}/monitoring_status_{timestamp}.json"
+
+        with open(json_path, "w") as f:
+            json.dump(output, f, indent=2)
+
+        print(json.dumps(output, indent=2))
+        print(f"JSON report: {json_path}")
+        return output
+
     report = Report([DataDriftPreset()])
 
     snapshot = report.run(

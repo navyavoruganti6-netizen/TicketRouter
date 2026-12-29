@@ -36,6 +36,8 @@ jobs:
           pip install -r requirements-monitor.txt
 
       - name: Run Evidently monitoring
+        env:
+          TICKETROUTER_API_URL: https://ticketrouter-api-cnzd.onrender.com/api/tickets
         run: |
           python -m src.monitor
 
@@ -60,6 +62,16 @@ jobs:
 
           with open(files[-1]) as f:
               data = json.load(f)
+
+          if data["status"] == "INSUFFICIENT DATA":
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write("## TicketRouter Evidently Monitoring\n\n")
+                  f.write("**Status:** INSUFFICIENT DATA\n\n")
+                  f.write(f"- Reference records: {data['reference_records']}\n")
+                  f.write(f"- Current records: {data['current_records']}\n")
+                  f.write(f"- Minimum required: {data['minimum_required_records']}\n")
+                  f.write(f"- Message: {data['message']}\n")
+              raise SystemExit(0)
 
           lines = [
               "# TicketRouter Evidently Monitoring",
