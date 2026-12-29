@@ -86,6 +86,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check production model release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh auth status
+          gh release view model-v1.0.0 --repo "$GITHUB_REPOSITORY"
+
       - name: Download production model release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
